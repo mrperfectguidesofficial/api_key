@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=rect&color=0d0d1a&height=180&section=header&text=MR%20API-KEY&fontSize=55&fontColor=ffffff&animation=fadeIn&fontAlignY=45&desc=Public%20API%20Directory%20%7C%20Open%20JSON%20API&descAlignY=70&descSize=17" width="100%" />
+  <img src="https://capsule-render.vercel.app/api?type=rect&color=0d0d1a&height=180&section=header&text=MR%20API✘KEY&fontSize=55&fontColor=ffffff&animation=fadeIn&fontAlignY=45&desc=Public%20API%20Directory%20%7C%20Open%20JSON%20API&descAlignY=70&descSize=17" width="100%" />
 </p>
 
 <p align="center">
