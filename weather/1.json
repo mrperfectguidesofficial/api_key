@@ -1,10 +1,162 @@
-{
-  "name": "Open-Meteo",
-  "status": "public",
-  "url": "https://api.open-meteo.com/v1/forecast",
-  "description": "Free weather API with current, hourly, and 16-day forecasts. No API key required.",
-  "https": true,
-  "cors": true,
-  "rateLimit": "10,000 requests/day",
-  "docs": "https://open-meteo.com/en/docs"
-}
+[
+  {
+    "name": "Open-Meteo",
+    "status": "public",
+    "url": "https://api.open-meteo.com/v1/forecast",
+    "description": "Free weather API with current, hourly, historical, and 16-day forecasts. No API key required.",
+    "https": true,
+    "cors": true,
+    "rateLimit": "Fair use policy; 10,000 requests/day guideline",
+    "docs": "https://open-meteo.com/en/docs"
+  },
+  {
+    "name": "OpenWeather",
+    "status": "public",
+    "url": "https://api.openweathermap.org/data/2.5/weather",
+    "description": "Weather API providing current weather, forecasts, historical weather, and air pollution data. API key required.",
+    "https": true,
+    "cors": true,
+    "rateLimit": "Plan-based limits",
+    "docs": "https://openweathermap.org/api"
+  },
+  {
+    "name": "WeatherAPI.com",
+    "status": "public",
+    "url": "https://api.weatherapi.com/v1/current.json",
+    "description": "Weather API providing current weather, forecast, historical weather, astronomy, and air quality data. API key required.",
+    "https": true,
+    "cors": true,
+    "rateLimit": "Plan-based limits",
+    "docs": "https://www.weatherapi.com/docs/"
+  },
+  {
+    "name": "Tomorrow.io",
+    "status": "public",
+    "url": "https://api.tomorrow.io/v4/weather/realtime",
+    "description": "Weather API providing real-time weather, hourly forecasts, daily forecasts, and weather intelligence. API key required.",
+    "https": true,
+    "cors": true,
+    "rateLimit": "Plan-based limits",
+    "docs": "https://docs.tomorrow.io/"
+  },
+  {
+    "name": "Visual Crossing",
+    "status": "public",
+    "url": "https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline",
+    "description": "Weather API providing current conditions, historical weather, hourly data, and long-range forecasts. API key required.",
+    "https": true,
+    "cors": true,
+    "rateLimit": "Plan-based limits",
+    "docs": "https://www.visualcrossing.com/resources/documentation/weather-api/"
+  },
+  {
+    "name": "Weatherbit",
+    "status": "public",
+    "url": "https://api.weatherbit.io/v2.0/current",
+    "description": "Weather API providing current conditions, hourly forecasts, daily forecasts, and air quality information. API key required.",
+    "https": true,
+    "cors": true,
+    "rateLimit": "Plan-based limits",
+    "docs": "https://www.weatherbit.io/api"
+  },
+  {
+    "name": "AccuWeather",
+    "status": "public",
+    "url": "https://dataservice.accuweather.com/currentconditions/v1/",
+    "description": "Weather API providing current conditions, forecasts, location information, and weather alerts. API key required.",
+    "https": true,
+    "cors": true,
+    "rateLimit": "Plan-based limits",
+    "docs": "https://developer.accuweather.com/"
+  },
+  {
+    "name": "MET Norway",
+    "status": "public",
+    "url": "https://api.met.no/weatherapi/locationforecast/2.0/compact",
+    "description": "Free weather API providing global location-based forecasts and meteorological data. No API key required.",
+    "https": true,
+    "cors": true,
+    "rateLimit": "Fair use policy",
+    "docs": "https://api.met.no/"
+  },
+  {
+    "name": "NOAA Weather API",
+    "status": "public",
+    "url": "https://api.weather.gov/",
+    "description": "Free United States weather API providing forecasts, observations, alerts, and weather station data.",
+    "https": true,
+    "cors": true,
+    "rateLimit": "Rate limits apply",
+    "docs": "https://www.weather.gov/documentation/services-web-api"
+  },
+  {
+    "name": "Meteostat",
+    "status": "public",
+    "url": "https://meteostat.p.rapidapi.com/",
+    "description": "Weather data API providing historical weather observations, temperature, precipitation, and climate information.",
+    "https": true,
+    "cors": true,
+    "rateLimit": "Provider and subscription dependent",
+    "docs": "https://dev.meteostat.net/"
+  },
+  {
+    "name": "Weatherstack",
+    "status": "public",
+    "url": "https://api.weatherstack.com/current",
+    "description": "Weather API providing current weather, historical data, and weather forecasts. API key required.",
+    "https": true,
+    "cors": true,
+    "rateLimit": "Plan-based limits",
+    "docs": "https://weatherstack.com/documentation"
+  },
+  {
+    "name": "Meteomatics",
+    "status": "public",
+    "url": "https://api.meteomatics.com/",
+    "description": "Professional weather API providing global weather forecasts, historical data, and meteorological information. Authentication required.",
+    "https": true,
+    "cors": true,
+    "rateLimit": "Subscription-based limits",
+    "docs": "https://www.meteomatics.com/en/api/"
+  },
+  {
+    "name": "World Weather Online",
+    "status": "public",
+    "url": "https://api.worldweatheronline.com/premium/v1/weather.ashx",
+    "description": "Weather API providing current conditions, hourly forecasts, marine weather, and historical weather data. API key required.",
+    "https": true,
+    "cors": true,
+    "rateLimit": "Plan-based limits",
+    "docs": "https://www.worldweatheronline.com/developer/"
+  },
+  {
+    "name": "Pirate Weather",
+    "status": "public",
+    "url": "https://api.pirateweather.net/forecast/",
+    "description": "Weather API providing current conditions, hourly forecasts, daily forecasts, and precipitation information. API key required.",
+    "https": true,
+    "cors": true,
+    "rateLimit": "Plan-based limits",
+    "docs": "https://docs.pirateweather.net/"
+  },
+  {
+    "name": "Bright Sky",
+    "status": "public",
+    "url": "https://api.brightsky.dev/weather",
+    "description": "Free weather API providing current and historical weather data using German Weather Service DWD data.",
+    "https": true,
+    "cors": true,
+    "rateLimit": "No fixed public limit documented",
+    "docs": "https://brightsky.dev/docs/"
+  },
+  {
+    "name": "7Timer",
+    "status": "public",
+    "url": "https://www.7timer.info/bin/api.pl",
+    "description": "Free weather API providing global weather forecasts and meteorological information. No API key required.",
+    "https": true,
+    "cors": true,
+    "rateLimit": "Not publicly specified",
+    "docs": "https://www.7timer.info/doc.php"
+  }
+]
