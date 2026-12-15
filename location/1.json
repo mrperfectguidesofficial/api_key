@@ -1,0 +1,10 @@
+{
+  "name": "ip-api.com",
+  "status": "public",
+  "url": "http://ip-api.com/json",
+  "description": "IP geolocation API. Returns city, country, ISP, and coordinates.",
+  "https": false,
+  "cors": true,
+  "rateLimit": "45 requests/min",
+  "docs": "https://ip-api.com"
+}
