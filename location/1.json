@@ -1,120 +1,125 @@
 {
-  "name": "Nominatim (OpenStreetMap)",
-  "status": "public",
-  "url": "https://nominatim.openstreetmap.org/search",
-  "description": "Geocoding API. Converts addresses and place names into geographic coordinates and supports reverse geocoding.",
-  "https": true,
-  "cors": true,
-  "rateLimit": "1 request/second",
-  "docs": "https://nominatim.org/release-docs/latest/api/Overview/"
-},
-{
-  "name": "Photon (Komoot)",
-  "status": "public",
-  "url": "https://photon.komoot.io/api/",
-  "description": "Open-source geocoding API providing location search, address autocomplete, place names, and geographic coordinates.",
-  "https": true,
-  "cors": true,
-  "rateLimit": "Fair use",
-  "docs": "https://photon.komoot.io/"
-},
-{
-  "name": "Geoapify",
-  "status": "public",
-  "url": "https://api.geoapify.com/v1/geocode/search",
-  "description": "Location API providing forward geocoding, reverse geocoding, address search, place search, and geographic information.",
-  "https": true,
-  "cors": true,
-  "rateLimit": "3,000 credits/day on free plan",
-  "docs": "https://apidocs.geoapify.com/"
-},
-{
-  "name": "LocationIQ",
-  "status": "public",
-  "url": "https://us1.locationiq.com/v1/search",
-  "description": "Geolocation and mapping API providing forward geocoding, reverse geocoding, autocomplete, and location search.",
-  "https": true,
-  "cors": true,
-  "rateLimit": "5,000 requests/day on free plan",
-  "docs": "https://docs.locationiq.com/"
-},
-{
-  "name": "OpenCage Geocoding API",
-  "status": "public",
-  "url": "https://api.opencagedata.com/geocode/v1/json",
-  "description": "Global geocoding API providing forward and reverse geocoding, coordinates, formatted addresses, and timezone information.",
-  "https": true,
-  "cors": true,
-  "rateLimit": "2,500 requests/day on free trial",
-  "docs": "https://opencagedata.com/api"
-},
-{
-  "name": "Mapbox Geocoding API",
-  "status": "public",
-  "url": "https://api.mapbox.com/search/geocode/v6/forward",
-  "description": "Location search API providing forward geocoding, reverse geocoding, address autocomplete, and geographic place information.",
-  "https": true,
-  "cors": true,
-  "rateLimit": "1,000 requests/min",
-  "docs": "https://docs.mapbox.com/api/search/geocoding/"
-},
-{
-  "name": "Google Geocoding API",
-  "status": "public",
-  "url": "https://maps.googleapis.com/maps/api/geocode/json",
-  "description": "Geocoding API providing address lookup, reverse geocoding, formatted addresses, and geographic coordinates worldwide.",
-  "https": true,
-  "cors": true,
-  "rateLimit": "3,000 requests/min",
-  "docs": "https://developers.google.com/maps/documentation/geocoding"
-},
-{
-  "name": "BigDataCloud",
-  "status": "public",
-  "url": "https://api.bigdatacloud.net/data/reverse-geocode-client",
-  "description": "Reverse geolocation API providing city, country, locality, and administrative location information from geographic coordinates.",
-  "https": true,
-  "cors": true,
-  "rateLimit": "Fair use",
-  "docs": "https://www.bigdatacloud.com/"
-},
-{
-  "name": "GeoNames",
-  "status": "public",
-  "url": "https://secure.geonames.org/searchJSON",
-  "description": "Global geographical database API providing cities, countries, postal codes, geographic coordinates, and location information.",
-  "https": true,
-  "cors": true,
-  "rateLimit": "1,000 credits/hour on free account",
-  "docs": "https://www.geonames.org/export/web-services.html"
-},
-{
-  "name": "HERE Geocoding and Search API",
-  "status": "public",
-  "url": "https://geocode.search.hereapi.com/v1/geocode",
-  "description": "Location API providing address search, reverse geocoding, place discovery, and detailed geographic information.",
-  "https": true,
-  "cors": true,
-  "rateLimit": "Plan-based limits",
-  "docs": "https://www.here.com/docs"
-},
-{
-  "name": "TomTom Search API",
-  "status": "public",
-  "url": "https://api.tomtom.com/search/2/geocode/",
-  "description": "Location search API providing geocoding, reverse geocoding, address search, and geographic location information.",
-  "https": true,
-  "cors": true,
-  "rateLimit": "Plan-based limits",
-  "docs": "https://developer.tomtom.com/search-api/documentation"
-},
-{
-  "name": "US Census Geocoder",
-  "status": "public",
-  "url": "https://geocoding.geo.census.gov/geocoder/locations/onelineaddress",
-  "description": "Free United States geocoding API converting street addresses into geographic coordinates and census geography information.",
-  "https": true,
-  "cors": false,
-  "rateLimit": "Not publicly specified",
-  "docs": "https://geocoding.geo.census.gov/geocoder/Geocoding_Services_API.html"
+  "category": "Location",
+  "apis": [
+    {
+      "name": "Nominatim (OpenStreetMap)",
+      "status": "public",
+      "url": "https://nominatim.openstreetmap.org/search",
+      "description": "Geocoding API. Converts addresses and place names into geographic coordinates and supports reverse geocoding.",
+      "https": true,
+      "cors": true,
+      "rateLimit": "1 request/second",
+      "docs": "https://nominatim.org/release-docs/latest/api/Overview/"
+    },
+    {
+      "name": "Photon (Komoot)",
+      "status": "public",
+      "url": "https://photon.komoot.io/api/",
+      "description": "Open-source geocoding API providing location search, address autocomplete, place names, and geographic coordinates.",
+      "https": true,
+      "cors": true,
+      "rateLimit": "Fair use",
+      "docs": "https://photon.komoot.io/"
+    },
+    {
+      "name": "Geoapify",
+      "status": "public",
+      "url": "https://api.geoapify.com/v1/geocode/search",
+      "description": "Location API providing forward geocoding, reverse geocoding, address search, place search, and geographic information.",
+      "https": true,
+      "cors": true,
+      "rateLimit": "3,000 credits/day on free plan",
+      "docs": "https://apidocs.geoapify.com/"
+    },
+    {
+      "name": "LocationIQ",
+      "status": "public",
+      "url": "https://us1.locationiq.com/v1/search",
+      "description": "Geolocation and mapping API providing forward geocoding, reverse geocoding, autocomplete, and location search.",
+      "https": true,
+      "cors": true,
+      "rateLimit": "5,000 requests/day on free plan",
+      "docs": "https://docs.locationiq.com/"
+    },
+    {
+      "name": "OpenCage Geocoding API",
+      "status": "public",
+      "url": "https://api.opencagedata.com/geocode/v1/json",
+      "description": "Global geocoding API providing forward and reverse geocoding, coordinates, formatted addresses, and timezone information.",
+      "https": true,
+      "cors": true,
+      "rateLimit": "2,500 requests/day on free trial",
+      "docs": "https://opencagedata.com/api"
+    },
+    {
+      "name": "Mapbox Geocoding API",
+      "status": "public",
+      "url": "https://api.mapbox.com/search/geocode/v6/forward",
+      "description": "Location search API providing forward geocoding, reverse geocoding, address autocomplete, and geographic place information.",
+      "https": true,
+      "cors": true,
+      "rateLimit": "1,000 requests/min",
+      "docs": "https://docs.mapbox.com/api/search/geocoding/"
+    },
+    {
+      "name": "Google Geocoding API",
+      "status": "public",
+      "url": "https://maps.googleapis.com/maps/api/geocode/json",
+      "description": "Geocoding API providing address lookup, reverse geocoding, formatted addresses, and geographic coordinates worldwide.",
+      "https": true,
+      "cors": true,
+      "rateLimit": "3,000 requests/min",
+      "docs": "https://developers.google.com/maps/documentation/geocoding"
+    },
+    {
+      "name": "BigDataCloud",
+      "status": "public",
+      "url": "https://api.bigdatacloud.net/data/reverse-geocode-client",
+      "description": "Reverse geolocation API providing city, country, locality, and administrative location information from geographic coordinates.",
+      "https": true,
+      "cors": true,
+      "rateLimit": "Fair use",
+      "docs": "https://www.bigdatacloud.com/"
+    },
+    {
+      "name": "GeoNames",
+      "status": "public",
+      "url": "https://secure.geonames.org/searchJSON",
+      "description": "Global geographical database API providing cities, countries, postal codes, geographic coordinates, and location information.",
+      "https": true,
+      "cors": true,
+      "rateLimit": "1,000 credits/hour on free account",
+      "docs": "https://www.geonames.org/export/web-services.html"
+    },
+    {
+      "name": "HERE Geocoding and Search API",
+      "status": "public",
+      "url": "https://geocode.search.hereapi.com/v1/geocode",
+      "description": "Location API providing address search, reverse geocoding, place discovery, and detailed geographic information.",
+      "https": true,
+      "cors": true,
+      "rateLimit": "Plan-based limits",
+      "docs": "https://www.here.com/docs"
+    },
+    {
+      "name": "TomTom Search API",
+      "status": "public",
+      "url": "https://api.tomtom.com/search/2/geocode/",
+      "description": "Location search API providing geocoding, reverse geocoding, address search, and geographic location information.",
+      "https": true,
+      "cors": true,
+      "rateLimit": "Plan-based limits",
+      "docs": "https://developer.tomtom.com/search-api/documentation"
+    },
+    {
+      "name": "US Census Geocoder",
+      "status": "public",
+      "url": "https://geocoding.geo.census.gov/geocoder/locations/onelineaddress",
+      "description": "Free United States geocoding API converting street addresses into geographic coordinates and census geography information.",
+      "https": true,
+      "cors": false,
+      "rateLimit": "Not publicly specified",
+      "docs": "https://geocoding.geo.census.gov/geocoder/Geocoding_Services_API.html"
+    }
+  ]
 }
