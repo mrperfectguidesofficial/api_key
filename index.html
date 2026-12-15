@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MR API-Key</title>
 <script src="https://cdn.tailwindcss.com"></script>
@@ -44,23 +47,22 @@
     <div id="statsBar" class="bg-white rounded-xl border border-slate-200 p-4 mb-4 hidden">
       <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
         <div>
+          <div class="text-xs text-slate-500">Total APIs</div>
+          <div id="statTotal" class="text-2xl font-bold text-indigo-600">0</div>
+        </div>
+        <div>
           <div class="text-xs text-slate-500">Categories</div>
           <div id="statCats" class="text-2xl font-bold text-purple-600">0</div>
         </div>
         <div>
-          <div class="text-xs text-slate-500">Private key</div>
-          <div id="statPrivate" class="text-2xl font-bold text-amber-600">0</div>
-        </div>
-        <div>
-          <div class="text-xs text-slate-500">Public key</div>
+          <div class="text-xs text-slate-500">Public API</div>
           <div id="statPublic" class="text-2xl font-bold text-emerald-600">0</div>
         </div>
         <div>
-          <div class="text-xs text-slate-500">Total APIs</div>
-          <div id="statTotal" class="text-2xl font-bold text-indigo-600">0</div>
+          <div class="text-xs text-slate-500">Private API</div>
+          <div id="statPrivate" class="text-2xl font-bold text-amber-600">0</div>
         </div>
       </div>
-      <div id="lastUpdated" class="text-[11px] text-slate-400 mt-3"></div>
     </div>
 
     <div class="bg-white rounded-xl border border-slate-200 p-3 md:p-4 mb-4">
@@ -173,12 +175,17 @@
 
     <div id="errorState" class="hidden bg-rose-50 border border-rose-200 rounded-xl p-4 text-sm text-rose-700"></div>
 
+    <div id="debugPanel" class="hidden mt-4 bg-slate-100 rounded-xl border border-slate-200 p-4 text-xs"></div>
+
+    <div id="lastUpdated" class="text-[11px] text-slate-400 text-center mt-8 mb-4"></div>
+
   </main>
 
 </div>
 
 <script>
 const API_BASE = "https://mrapikey.vercel.app";
+const PAGE_VERSION = "v4-2025-12-15";
 
 const state = {
   data: null,
@@ -188,6 +195,14 @@ const state = {
 
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+
+function getCategoryName(cat) {
+  if (!cat) return "Unknown";
+  if (cat.category) return cat.category;
+  if (cat.name) return cat.name;
+  if (cat.slug) return cat.slug.charAt(0).toUpperCase() + cat.slug.slice(1);
+  return "Unknown";
 }
 
 function authBadge(status) {
@@ -225,13 +240,7 @@ async function fetchAll() {
   try {
     const cacheBuster = Date.now() + "_" + Math.random().toString(36).slice(2, 8);
     const url = API_BASE + "/api?_t=" + cacheBuster;
-    const res = await fetch(url, {
-      cache: "no-store",
-      headers: {
-        "Cache-Control": "no-cache, no-store, must-revalidate",
-        "Pragma": "no-cache"
-      }
-    });
+    const res = await fetch(url, { cache: "no-store" });
     if (!res.ok) throw new Error("HTTP " + res.status);
     const data = await res.json();
     state.data = data;
@@ -248,8 +257,9 @@ function allApis() {
   if (!state.data) return [];
   const out = [];
   (state.data.categories || []).forEach(cat => {
+    const catName = getCategoryName(cat);
     (cat.apis || []).forEach(api => {
-      out.push({ ...api, category: cat.category });
+      out.push({ ...api, category: catName });
     });
   });
   return out;
@@ -275,20 +285,25 @@ function updateStats() {
   const priv = all.filter(a => a.status === "private").length;
   const pub = all.filter(a => a.status === "public").length;
   const total = all.length;
-  document.getElementById("statCats").textContent = cats;
-  document.getElementById("statPrivate").textContent = priv;
-  document.getElementById("statPublic").textContent = pub;
   document.getElementById("statTotal").textContent = total;
-  if (state.data.generatedAt) {
-    document.getElementById("lastUpdated").textContent =
-      "Last updated: " + new Date(state.data.generatedAt).toLocaleString();
+  document.getElementById("statCats").textContent = cats;
+  document.getElementById("statPublic").textContent = pub;
+  document.getElementById("statPrivate").textContent = priv;
+}
+
+function updateFooter() {
+  const el = document.getElementById("lastUpdated");
+  if (state.data && state.data.generatedAt) {
+    el.textContent = "Last updated: " + new Date(state.data.generatedAt).toLocaleString() + "  |  " + PAGE_VERSION;
+  } else {
+    el.textContent = PAGE_VERSION;
   }
 }
 
 function renderChips() {
   const container = document.getElementById("categoryChips");
   if (!state.data) { container.innerHTML = ""; return; }
-  const cats = (state.data.categories || []).map(c => c.category).filter(Boolean);
+  const cats = (state.data.categories || []).map(getCategoryName).filter(c => c && c !== "Unknown");
   const all = ["all", ...cats];
   container.innerHTML = all.map(name => `
     <button data-cat="${escapeHtml(name)}"
@@ -324,8 +339,9 @@ function renderResults() {
 
   const grouped = {};
   list.forEach(api => {
-    if (!grouped[api.category]) grouped[api.category] = [];
-    grouped[api.category].push(api);
+    const key = api.category || "Unknown";
+    if (!grouped[key]) grouped[key] = [];
+    grouped[key].push(api);
   });
 
   el.innerHTML = Object.entries(grouped).map(([cat, apis]) => `
@@ -391,12 +407,38 @@ function renderCard(api) {
   `;
 }
 
+function renderDebug() {
+  const el = document.getElementById("debugPanel");
+  if (!el) return;
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("debug") !== "1") {
+    el.classList.add("hidden");
+    return;
+  }
+  el.classList.remove("hidden");
+  const cats = state.data?.categories || [];
+  el.innerHTML = `
+    <div class="font-bold mb-2">Debug Info (${PAGE_VERSION})</div>
+    <div class="mb-1">API_BASE: <span class="mono">${escapeHtml(API_BASE)}</span></div>
+    <div class="mb-1">totalApis: <b>${state.data?.totalApis}</b></div>
+    <div class="mb-1">totalCategories: <b>${state.data?.totalCategories}</b></div>
+    <div class="mb-1">categories returned: <b>${cats.length}</b></div>
+    <div class="mb-2">category names: <span class="mono">${escapeHtml(cats.map(getCategoryName).join(", "))}</span></div>
+    <details>
+      <summary class="cursor-pointer font-medium">Raw API response</summary>
+      <pre class="mono text-[10px] mt-2 max-h-96 overflow-auto whitespace-pre-wrap">${escapeHtml(JSON.stringify(state.data, null, 2))}</pre>
+    </details>
+  `;
+}
+
 async function loadData() {
   const data = await fetchAll();
-  if (!data) return;
+  if (!data) { renderDebug(); return; }
   updateStats();
+  updateFooter();
   renderChips();
   renderResults();
+  renderDebug();
 }
 
 document.getElementById("searchInput").oninput = e => {
@@ -412,6 +454,7 @@ document.addEventListener("keydown", e => {
 });
 
 (function init() {
+  updateFooter();
   const params = new URLSearchParams(window.location.search);
   const cat = params.get("category");
   if (cat) state.category = cat;
