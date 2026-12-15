@@ -7,4 +7,114 @@
   "cors": true,
   "rateLimit": "Generous",
   "docs": "http://worldtimeapi.org"
+},
+{
+  "name": "TimeAPI.io",
+  "status": "public",
+  "url": "https://timeapi.io/api",
+  "description": "Free time API providing current date, time, timezone information, time conversion, and time difference calculations.",
+  "https": true,
+  "cors": true,
+  "rateLimit": "Not publicly specified",
+  "docs": "https://timeapi.io/swagger/index.html"
+},
+{
+  "name": "WorldTimeAPI.org",
+  "status": "public",
+  "url": "https://worldtimeapi.org/api",
+  "description": "Provides current time, UTC offset, timezone information, and daylight saving time data.",
+  "https": true,
+  "cors": true,
+  "rateLimit": "Generous",
+  "docs": "https://worldtimeapi.org"
+},
+{
+  "name": "TimeZoneDB",
+  "status": "public",
+  "url": "https://api.timezonedb.com/v2.1/get-time-zone",
+  "description": "Timezone API providing current local time, UTC offset, daylight saving information, and timezone database.",
+  "https": true,
+  "cors": true,
+  "rateLimit": "Plan-based limits",
+  "docs": "https://timezonedb.com/api"
+},
+{
+  "name": "Abstract Time API",
+  "status": "public",
+  "url": "https://timezone.abstractapi.com/v1/current_time/",
+  "description": "Provides current local time, timezone, UTC offset, and daylight saving information for locations worldwide.",
+  "https": true,
+  "cors": true,
+  "rateLimit": "Plan-based limits",
+  "docs": "https://www.abstractapi.com/api/time-date-timezone-api"
+},
+{
+  "name": "IP Geolocation Timezone API",
+  "status": "public",
+  "url": "https://ipapi.co/timezone/",
+  "description": "Provides timezone information based on IP address, including location-based timezone identification.",
+  "https": true,
+  "cors": true,
+  "rateLimit": "Plan-based limits",
+  "docs": "https://ipapi.co/api/"
+},
+{
+  "name": "Google Time Zone API",
+  "status": "public",
+  "url": "https://maps.googleapis.com/maps/api/timezone/json",
+  "description": "Provides timezone information, UTC offset, and daylight saving time data based on geographic coordinates and timestamp.",
+  "https": true,
+  "cors": true,
+  "rateLimit": "Google Maps Platform usage limits",
+  "docs": "https://developers.google.com/maps/documentation/timezone"
+},
+{
+  "name": "NTP Pool Project",
+  "status": "public",
+  "url": "https://www.ntppool.org/",
+  "description": "Global network of Network Time Protocol servers providing accurate internet time synchronization.",
+  "https": true,
+  "cors": false,
+  "rateLimit": "Service policy",
+  "docs": "https://www.ntppool.org/en/"
+},
+{
+  "name": "NIST Internet Time Service",
+  "status": "public",
+  "url": "https://time.nist.gov/",
+  "description": "Provides official internet time synchronization services using NIST atomic clock time.",
+  "https": true,
+  "cors": false,
+  "rateLimit": "Service policy",
+  "docs": "https://www.nist.gov/pml/time-and-frequency-division/services/internet-time-service-its"
+},
+{
+  "name": "Time.is",
+  "status": "public",
+  "url": "https://time.is/",
+  "description": "Displays accurate local time, world clocks, time differences, and synchronization information.",
+  "https": true,
+  "cors": false,
+  "rateLimit": "Not publicly specified",
+  "docs": "https://time.is/"
+},
+{
+  "name": "IANA Time Zone Database",
+  "status": "public",
+  "url": "https://data.iana.org/time-zones/",
+  "description": "Global timezone database containing timezone names, UTC offsets, historical changes, and daylight saving rules.",
+  "https": true,
+  "cors": true,
+  "rateLimit": "Not publicly specified",
+  "docs": "https://www.iana.org/time-zones"
+},
+{
+  "name": "Google NTP",
+  "status": "public",
+  "url": "https://time.google.com/",
+  "description": "Network Time Protocol service providing accurate time synchronization for internet-connected devices.",
+  "https": true,
+  "cors": false,
+  "rateLimit": "Service policy",
+  "docs": "https://developers.google.com/time"
 }
