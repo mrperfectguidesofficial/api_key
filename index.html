@@ -1,58 +1,347 @@
 <!DOCTYPE html>
-<html>
-<head><title>API Directory</title></head>
-<body>
-<pre id="output">Loading...</pre>
-<script>
-const REPO = "YOUR_USERNAME/YOUR_REPO";
-const BRANCH = "main";
-
-const params = new URLSearchParams(location.search);
-const requested = (params.get("api") || "all").toLowerCase();
-
-async function get() {
-  const treeRes = await fetch(
-    `https://api.github.com/repos/${REPO}/git/trees/${BRANCH}?recursive=1`
-  );
-  const tree = await treeRes.json();
-
-  if (requested === "all") {
-    const groups = {};
-    tree.tree
-      .filter(i => i.type === "blob" && i.path.endsWith(".json") && i.path.split("/").length === 2)
-      .forEach(i => {
-        const folder = i.path.split("/")[0];
-        if (!groups[folder]) groups[folder] = [];
-        groups[folder].push(i.path);
-      });
-
-    const categories = [];
-    for (const [slug, paths] of Object.entries(groups)) {
-      const apis = await Promise.all(
-        paths.map(p => fetch(`https://raw.githubusercontent.com/${REPO}/${BRANCH}/${p}`).then(r => r.json()))
-      );
-      categories.push({ slug, count: apis.length, apis });
-    }
-    return { totalApis: categories.reduce((s,c) => s+c.count, 0), categories };
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Public API Directory</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  html, body { margin: 0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+  .chip { cursor: pointer; user-select: none; white-space: nowrap; }
+  .chip.active { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+  .card:hover { border-color: #a5b4fc; }
+  .filter-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .filter-scroll::-webkit-scrollbar { display: none; }
+  .spin {
+    display: inline-block; width: 14px; height: 14px;
+    border: 2px solid #cbd5e1; border-top-color: #4f46e5;
+    border-radius: 50%; animation: spin 0.8s linear infinite;
   }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (max-width: 640px) {
+    button, input, select { min-height: 42px; font-size: 16px; }
+  }
+</style>
+</head>
+<body class="bg-slate-50 text-slate-900">
 
-  const files = tree.tree
-    .filter(i => i.type === "blob" && i.path.startsWith(requested + "/") && i.path.endsWith(".json"))
-    .sort((a,b) => a.path.localeCompare(b.path, undefined, { numeric: true }));
+<div class="min-h-screen flex flex-col">
 
-  if (!files.length) return { error: "Category not found", requested };
+<header class="bg-white border-b border-slate-200 sticky top-0 z-20">
+  <div class="max-w-6xl mx-auto px-4 py-3 flex items-center gap-3">
+    <div class="w-9 h-9 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold shrink-0">A</div>
+    <div class="min-w-0">
+      <div class="font-bold leading-tight truncate">Public API Directory</div>
+      <div class="text-xs text-slate-500">Free and public APIs for developers</div>
+    </div>
+  </div>
+</header>
 
-  const apis = await Promise.all(
-    files.map(f => fetch(`https://raw.githubusercontent.com/${REPO}/${BRANCH}/${f.path}`).then(r => r.json()))
-  );
-  return { slug: requested, count: apis.length, apis };
+<main class="flex-1 max-w-6xl mx-auto w-full px-3 py-4 md:px-6 md:py-6">
+
+  <div class="bg-white rounded-xl border border-slate-200 p-3 md:p-4 mb-4">
+    <div class="flex flex-col md:flex-row gap-2 md:gap-3 mb-3">
+      <input id="searchInput" type="text" placeholder="Search API name or category..."
+        class="flex-1 px-3 py-2 rounded-lg bg-slate-100 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300">
+      <select id="authFilter" class="px-3 py-2 rounded-lg bg-slate-100 border border-slate-200 text-sm md:w-48">
+        <option value="">All keys</option>
+        <option value="public">Public key</option>
+        <option value="private">Private key</option>
+      </select>
+    </div>
+    <div class="filter-scroll">
+      <div class="flex gap-2 pb-1" id="categoryChips"></div>
+    </div>
+    <div class="mt-3 text-xs text-slate-500 flex items-center gap-3 flex-wrap">
+      <span id="resultCount">Loading...</span>
+      <span id="sourceInfo"></span>
+    </div>
+  </div>
+
+  <div id="results"></div>
+  <div id="emptyState" class="hidden bg-white rounded-xl border border-dashed border-slate-300 p-8 text-center">
+    <p class="text-sm text-slate-500">No APIs match your filters.</p>
+  </div>
+  <div id="errorState" class="hidden bg-rose-50 border border-rose-200 rounded-xl p-4 text-sm text-rose-700"></div>
+
+</main>
+</div>
+
+<script>
+const REPO = "mrperfectguidesofficial/api_key";
+const CACHE_KEY = "gh_tree_cache_v1";
+const CACHE_TTL = 5 * 60 * 1000;
+
+let branch = null;
+let treeData = null;
+let allApis = [];
+
+const state = { search: "", category: "all", auth: "" };
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 }
 
-get().then(data => {
-  document.getElementById("output").textContent = JSON.stringify(data, null, 2);
-}).catch(err => {
-  document.getElementById("output").textContent = "Error: " + err.message;
+function displayName(slug) {
+  const map = {
+    "weather": "Weather",
+    "time": "Time",
+    "location": "Location",
+    "development": "Development",
+    "finance": "Finance",
+    "entertainment": "Entertainment"
+  };
+  if (map[slug]) return map[slug];
+  return slug.replace(/-/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+}
+
+function authBadge(status) {
+  if (status === "public") {
+    return '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">PUBLIC</span>';
+  }
+  return '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">PRIVATE</span>';
+}
+
+function showError(msg) {
+  const el = document.getElementById("errorState");
+  el.textContent = msg;
+  el.classList.remove("hidden");
+}
+
+function hideError() {
+  document.getElementById("errorState").classList.add("hidden");
+}
+
+async function fetchTree() {
+  const cached = localStorage.getItem(CACHE_KEY);
+  if (cached) {
+    const parsed = JSON.parse(cached);
+    if (Date.now() - parsed.ts < CACHE_TTL) {
+      branch = parsed.branch;
+      treeData = parsed.tree;
+      return;
+    }
+  }
+  const branches = ["main", "master"];
+  for (const b of branches) {
+    const res = await fetch(`https://api.github.com/repos/${REPO}/git/trees/${b}?recursive=1`);
+    if (res.ok) {
+      const data = await res.json();
+      branch = b;
+      treeData = data.tree || [];
+      localStorage.setItem(CACHE_KEY, JSON.stringify({ branch: b, tree: treeData, ts: Date.now() }));
+      return;
+    }
+  }
+  throw new Error("Could not access repository " + REPO);
+}
+
+async function fetchJsonFile(path) {
+  const url = `https://raw.githubusercontent.com/${REPO}/${branch}/${path}`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("Failed to fetch " + path);
+  return res.json();
+}
+
+async function loadAllApis() {
+  await fetchTree();
+  const files = treeData
+    .filter(i => i.type === "blob")
+    .filter(i => i.path.endsWith(".json"))
+    .filter(i => i.path.split("/").length === 2)
+    .filter(i => !i.path.startsWith("."))
+    .sort((a, b) => {
+      const [fa, na] = a.path.split("/");
+      const [fb, nb] = b.path.split("/");
+      if (fa !== fb) return fa.localeCompare(fb);
+      return na.localeCompare(nb, undefined, { numeric: true });
+    });
+
+  if (files.length === 0) { allApis = []; return; }
+
+  const results = await Promise.all(
+    files.map(async f => {
+      try {
+        const data = await fetchJsonFile(f.path);
+        const slug = f.path.split("/")[0];
+        return { slug, category: displayName(slug), data };
+      } catch (err) {
+        console.warn("Skip " + f.path + ": " + err.message);
+        return null;
+      }
+    })
+  );
+
+  allApis = results.filter(Boolean).map(r => ({
+    ...r.data,
+    categorySlug: r.slug,
+    category: r.category
+  }));
+}
+
+function getCategories() {
+  const set = new Set();
+  allApis.forEach(a => set.add(a.categorySlug));
+  return [...set];
+}
+
+function renderChips() {
+  const container = document.getElementById("categoryChips");
+  const cats = ["all", ...getCategories()];
+  container.innerHTML = cats.map(slug => {
+    const name = slug === "all" ? "All" : displayName(slug);
+    return `<button data-slug="${escapeHtml(slug)}" class="chip px-3 py-1.5 rounded-full border border-slate-200 bg-white text-xs ${state.category === slug ? "active" : ""}">${escapeHtml(name)}</button>`;
+  }).join("");
+  container.querySelectorAll(".chip").forEach(btn => {
+    btn.onclick = () => {
+      state.category = btn.dataset.slug;
+      const url = new URL(window.location);
+      if (btn.dataset.slug === "all") {
+        url.searchParams.delete("api");
+      } else {
+        url.searchParams.set("api", btn.dataset.slug);
+      }
+      window.history.replaceState({}, "", url);
+      renderChips();
+      renderResults();
+    };
+  });
+}
+
+function renderResults() {
+  const list = allApis.filter(api => {
+    if (state.category !== "all" && api.categorySlug !== state.category) return false;
+    if (state.auth && api.status !== state.auth) return false;
+    if (state.search) {
+      const q = state.search.toLowerCase();
+      const hay = (api.name + " " + api.description + " " + api.category).toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const el = document.getElementById("results");
+  const empty = document.getElementById("emptyState");
+  document.getElementById("resultCount").textContent = `${list.length} API${list.length === 1 ? "" : "s"}`;
+
+  if (list.length === 0) {
+    el.innerHTML = "";
+    empty.classList.remove("hidden");
+    return;
+  }
+  empty.classList.add("hidden");
+
+  const grouped = {};
+  list.forEach(api => {
+    if (!grouped[api.category]) grouped[api.category] = [];
+    grouped[api.category].push(api);
+  });
+
+  el.innerHTML = Object.entries(grouped).map(([cat, apis]) => `
+    <section class="mb-6">
+      <div class="flex items-center gap-2 mb-3">
+        <h2 class="font-semibold text-base md:text-lg">${escapeHtml(cat)}</h2>
+        <span class="text-xs text-slate-400">${apis.length}</span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        ${apis.map(renderCard).join("")}
+      </div>
+    </section>
+  `).join("");
+
+  el.querySelectorAll("[data-copy]").forEach(btn => {
+    btn.onclick = () => {
+      navigator.clipboard.writeText(btn.dataset.copy).then(() => {
+        const orig = btn.textContent;
+        btn.textContent = "Copied";
+        setTimeout(() => btn.textContent = orig, 1200);
+      });
+    };
+  });
+}
+
+function renderCard(api) {
+  return `
+    <div class="card bg-white rounded-xl border border-slate-200 p-4 transition flex flex-col">
+      <div class="flex items-start justify-between gap-2 mb-2">
+        <h3 class="font-semibold text-sm leading-tight">${escapeHtml(api.name)}</h3>
+        ${authBadge(api.status)}
+      </div>
+      <p class="text-xs text-slate-600 mb-3 leading-relaxed flex-1">${escapeHtml(api.description)}</p>
+      ${api.status === "public" ? `
+        <div class="mb-3">
+          <div class="text-[10px] uppercase tracking-wide text-slate-400 mb-1">Public endpoint</div>
+          <div class="flex gap-1">
+            <div class="mono text-[11px] bg-slate-100 rounded px-2 py-1.5 break-all flex-1">${escapeHtml(api.url)}</div>
+            <button data-copy="${escapeHtml(api.url)}" class="text-[10px] px-2 rounded bg-slate-200 hover:bg-slate-300 shrink-0">Copy</button>
+          </div>
+        </div>
+      ` : ""}
+      <div class="flex flex-wrap gap-1.5 mb-3 text-[10px]">
+        <span class="px-1.5 py-0.5 rounded ${api.https ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"}">${api.https ? "HTTPS" : "HTTP only"}</span>
+        <span class="px-1.5 py-0.5 rounded ${api.cors ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}">${api.cors ? "CORS" : "No CORS"}</span>
+      </div>
+      <div class="text-[11px] text-slate-500 mb-3">
+        <span class="font-medium">Rate limit:</span> ${escapeHtml(api.rateLimit)}
+      </div>
+      <a href="${escapeHtml(api.docs)}" target="_blank" rel="noopener"
+        class="block text-center text-xs px-3 py-2 rounded-lg bg-slate-100 hover:bg-indigo-600 hover:text-white transition">
+        Open documentation
+      </a>
+    </div>
+  `;
+}
+
+async function init() {
+  const params = new URLSearchParams(window.location.search);
+  const requested = (params.get("api") || "all").toLowerCase();
+  if (requested !== "all") state.category = requested;
+
+  document.getElementById("results").innerHTML = '<div class="bg-white rounded-xl border border-slate-200 p-6 text-center text-sm text-slate-500"><span class="spin"></span><span class="ml-2">Loading from GitHub...</span></div>';
+
+  try {
+    await loadAllApis();
+    hideError();
+    const cats = getCategories();
+    if (requested !== "all" && !cats.includes(requested)) {
+      document.getElementById("results").innerHTML = "";
+      showError(`Category "${requested}" not found. Available: ${cats.join(", ")}`);
+      return;
+    }
+    document.getElementById("sourceInfo").textContent = requested === "all"
+      ? `All categories (${cats.length})`
+      : `Category: ${displayName(requested)}`;
+    renderChips();
+    renderResults();
+  } catch (err) {
+    document.getElementById("results").innerHTML = "";
+    showError("Failed to load data from GitHub. " + err.message);
+  }
+}
+
+document.getElementById("searchInput").oninput = e => {
+  state.search = e.target.value;
+  renderResults();
+};
+
+document.getElementById("authFilter").onchange = e => {
+  state.auth = e.target.value;
+  renderResults();
+};
+
+document.addEventListener("keydown", e => {
+  if (e.key === "/" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
+    e.preventDefault();
+    document.getElementById("searchInput").focus();
+  }
 });
+
+init();
 </script>
+
 </body>
 </html>
