@@ -1,10 +1,15 @@
 {
-  "name": "CoinGecko",
-  "status": "public",
-  "url": "https://api.coingecko.com/api/v3",
-  "description": "Cryptocurrency prices, market caps, and 24h change for 10,000+ coins.",
-  "https": true,
-  "cors": true,
-  "rateLimit": "30 calls/min",
-  "docs": "https://www.coingecko.com/en/api"
+  "category": "Finance",
+  "apis": [
+    {
+      "name": "CoinGecko",
+      "status": "public",
+      "url": "https://api.coingecko.com/api/v3",
+      "description": "Cryptocurrency prices, market caps, and 24h change for 10,000+ coins.",
+      "https": true,
+      "cors": true,
+      "rateLimit": "30 calls/min",
+      "docs": "https://www.coingecko.com/en/api"
+    }
+  ]
 }
