@@ -25,14 +25,19 @@ function getRoot() {
   return process.cwd();
 }
 
+function autoName(folder) {
+  return folder.split(/[-_]/).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+}
+
 function getFolderMeta(root, folder) {
   const p = path.join(root, folder, "_meta.json");
   if (!fs.existsSync(p)) return {};
   try { return JSON.parse(fs.readFileSync(p, "utf8")); } catch { return {}; }
 }
 
-function autoName(folder) {
-  return folder.split(/[-_]/).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+function displayName(root, folder) {
+  const meta = getFolderMeta(root, folder);
+  return meta.name || autoName(folder);
 }
 
 function resolveCategories(root) {
@@ -64,23 +69,38 @@ function sortNumeric(a, b) {
 
 function loadCategory(root, folder) {
   const dir = path.join(root, folder);
-  if (!fs.existsSync(dir)) return [];
+  if (!fs.existsSync(dir)) {
+    return { category: autoName(folder), count: 0, apis: [] };
+  }
+
   const files = fs.readdirSync(dir)
     .filter(f => f.endsWith(".json") && f !== "_meta.json")
     .sort(sortNumeric);
 
   const apis = [];
+  let categoryName = null;
+
   for (const file of files) {
     try {
       const content = JSON.parse(fs.readFileSync(path.join(dir, file), "utf8"));
-      if (Array.isArray(content)) apis.push(...content);
-      else if (content && Array.isArray(content.apis)) apis.push(...content.apis);
-      else if (content && typeof content === "object" && content.name) apis.push(content);
+      if (Array.isArray(content)) {
+        apis.push(...content);
+      } else if (content && Array.isArray(content.apis)) {
+        if (content.category && !categoryName) categoryName = content.category;
+        apis.push(...content.apis);
+      } else if (content && typeof content === "object" && content.name) {
+        apis.push(content);
+      }
     } catch (err) {
       console.warn(`Skipping ${folder}/${file}: ${err.message}`);
     }
   }
-  return apis;
+
+  return {
+    category: categoryName || displayName(root, folder),
+    count: apis.length,
+    apis
+  };
 }
 
 function parseSlug(req) {
@@ -134,15 +154,10 @@ module.exports = function handler(req, res) {
       const out = [];
       let totalApis = 0;
       for (const cat of categories) {
-        const apis = loadCategory(root, cat.folder);
-        if (!apis.length) continue;
-        out.push({
-          slug: cat.slug,
-          name: cat.name,
-          count: apis.length,
-          apis
-        });
-        totalApis += apis.length;
+        const data = loadCategory(root, cat.folder);
+        if (!data.apis.length) continue;
+        out.push(data);
+        totalApis += data.count;
       }
       return respond(res, 200, {
         generatedAt: new Date().toISOString(),
@@ -161,13 +176,8 @@ module.exports = function handler(req, res) {
       });
     }
 
-    const apis = loadCategory(root, match.folder);
-    return respond(res, 200, {
-      slug: match.slug,
-      name: match.name,
-      count: apis.length,
-      apis
-    });
+    return respond(res, 200, loadCategory(root, match.folder));
+
   } catch (err) {
     return respond(res, 500, { error: "Server error", message: err.message });
   }
