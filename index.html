@@ -1,23 +1,58 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>KITOX</title>
-<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<!-- Highlight.js -->
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
-<!-- Three.js -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<!-- Custom CSS -->
-<link href="/assets/CSS/style.css" rel="stylesheet">
-<link href="/assets/CSS/chat.css" rel="stylesheet">
-</head>
-<body class="flex flex-col h-[100dvh]">
-    <div id="app" class="flex-grow flex flex-col overflow-hidden relative"></div>
-    <script type="module" src="/assets/JS/script.js"></script>
+<html>
+<head><title>API Directory</title></head>
+<body>
+<pre id="output">Loading...</pre>
+<script>
+const REPO = "YOUR_USERNAME/YOUR_REPO";
+const BRANCH = "main";
+
+const params = new URLSearchParams(location.search);
+const requested = (params.get("api") || "all").toLowerCase();
+
+async function get() {
+  const treeRes = await fetch(
+    `https://api.github.com/repos/${REPO}/git/trees/${BRANCH}?recursive=1`
+  );
+  const tree = await treeRes.json();
+
+  if (requested === "all") {
+    const groups = {};
+    tree.tree
+      .filter(i => i.type === "blob" && i.path.endsWith(".json") && i.path.split("/").length === 2)
+      .forEach(i => {
+        const folder = i.path.split("/")[0];
+        if (!groups[folder]) groups[folder] = [];
+        groups[folder].push(i.path);
+      });
+
+    const categories = [];
+    for (const [slug, paths] of Object.entries(groups)) {
+      const apis = await Promise.all(
+        paths.map(p => fetch(`https://raw.githubusercontent.com/${REPO}/${BRANCH}/${p}`).then(r => r.json()))
+      );
+      categories.push({ slug, count: apis.length, apis });
+    }
+    return { totalApis: categories.reduce((s,c) => s+c.count, 0), categories };
+  }
+
+  const files = tree.tree
+    .filter(i => i.type === "blob" && i.path.startsWith(requested + "/") && i.path.endsWith(".json"))
+    .sort((a,b) => a.path.localeCompare(b.path, undefined, { numeric: true }));
+
+  if (!files.length) return { error: "Category not found", requested };
+
+  const apis = await Promise.all(
+    files.map(f => fetch(`https://raw.githubusercontent.com/${REPO}/${BRANCH}/${f.path}`).then(r => r.json()))
+  );
+  return { slug: requested, count: apis.length, apis };
+}
+
+get().then(data => {
+  document.getElementById("output").textContent = JSON.stringify(data, null, 2);
+}).catch(err => {
+  document.getElementById("output").textContent = "Error: " + err.message;
+});
+</script>
 </body>
 </html>
