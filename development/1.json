@@ -1,100 +1,105 @@
 {
-  "name": "DummyJSON",
-  "status": "public",
-  "url": "https://dummyjson.com",
-  "description": "Free fake REST API for development and testing. Provides products, users, carts, recipes, posts, comments, todos, and authentication examples.",
-  "https": true,
-  "cors": true,
-  "rateLimit": "Not publicly specified",
-  "docs": "https://dummyjson.com/docs"
-},
-{
-  "name": "Fake Store API",
-  "status": "public",
-  "url": "https://fakestoreapi.com",
-  "description": "Fake e-commerce REST API for testing online stores. Provides products, categories, users, carts, and authentication examples.",
-  "https": true,
-  "cors": true,
-  "rateLimit": "Not publicly specified",
-  "docs": "https://fakestoreapi.com/docs"
-},
-{
-  "name": "httpbin",
-  "status": "public",
-  "url": "https://httpbin.org",
-  "description": "HTTP request and response testing API. Supports request inspection, headers, authentication testing, status codes, redirects, and HTTP methods.",
-  "https": true,
-  "cors": true,
-  "rateLimit": "Not publicly specified",
-  "docs": "https://httpbin.org"
-},
-{
-  "name": "Random User API",
-  "status": "public",
-  "url": "https://randomuser.me/api",
-  "description": "Generates random user data for application development, including names, email addresses, profile pictures, locations, and contact information.",
-  "https": true,
-  "cors": true,
-  "rateLimit": "Not publicly specified",
-  "docs": "https://randomuser.me/documentation"
-},
-{
-  "name": "GitHub REST API",
-  "status": "public",
-  "url": "https://api.github.com",
-  "description": "Access GitHub repositories, users, commits, branches, issues, pull requests, releases, and other development resources.",
-  "https": true,
-  "cors": true,
-  "rateLimit": "60 requests/hour unauthenticated; higher limits with authentication",
-  "docs": "https://docs.github.com/en/rest"
-},
-{
-  "name": "GitLab REST API",
-  "status": "public",
-  "url": "https://gitlab.com/api/v4",
-  "description": "Access GitLab projects, repositories, users, commits, branches, issues, merge requests, and CI/CD resources.",
-  "https": true,
-  "cors": true,
-  "rateLimit": "Plan and endpoint-based limits",
-  "docs": "https://docs.gitlab.com/api/rest/"
-},
-{
-  "name": "Stack Exchange API",
-  "status": "public",
-  "url": "https://api.stackexchange.com/2.3",
-  "description": "Provides access to programming questions, answers, comments, tags, users, and other data from Stack Exchange communities.",
-  "https": true,
-  "cors": true,
-  "rateLimit": "300 requests/day without an API key",
-  "docs": "https://api.stackexchange.com/docs"
-},
-{
-  "name": "npm Registry API",
-  "status": "public",
-  "url": "https://registry.npmjs.org",
-  "description": "Provides information about npm packages, including package metadata, versions, dependencies, descriptions, and distribution details.",
-  "https": true,
-  "cors": true,
-  "rateLimit": "Not publicly specified",
-  "docs": "https://github.com/npm/registry/blob/master/docs/REGISTRY-API.md"
-},
-{
-  "name": "PyPI JSON API",
-  "status": "public",
-  "url": "https://pypi.org/pypi/{package}/json",
-  "description": "Provides Python package information, including package descriptions, versions, authors, dependencies, and release details.",
-  "https": true,
-  "cors": true,
-  "rateLimit": "Not publicly specified",
-  "docs": "https://docs.pypi.org/api/json/"
-},
-{
-  "name": "Postman Echo",
-  "status": "public",
-  "url": "https://postman-echo.com",
-  "description": "API testing service that returns request data for inspecting HTTP methods, headers, query parameters, authentication, and request bodies.",
-  "https": true,
-  "cors": false,
-  "rateLimit": "Not publicly specified",
-  "docs": "https://www.postman.com/postman/workspace/postman-echo"
+  "category": "Development",
+  "apis": [
+    {
+      "name": "DummyJSON",
+      "status": "public",
+      "url": "https://dummyjson.com",
+      "description": "Free fake REST API for development and testing. Provides products, users, carts, recipes, posts, comments, todos, and authentication examples.",
+      "https": true,
+      "cors": true,
+      "rateLimit": "Not publicly specified",
+      "docs": "https://dummyjson.com/docs"
+    },
+    {
+      "name": "Fake Store API",
+      "status": "public",
+      "url": "https://fakestoreapi.com",
+      "description": "Fake e-commerce REST API for testing online stores. Provides products, categories, users, carts, and authentication examples.",
+      "https": true,
+      "cors": true,
+      "rateLimit": "Not publicly specified",
+      "docs": "https://fakestoreapi.com/docs"
+    },
+    {
+      "name": "httpbin",
+      "status": "public",
+      "url": "https://httpbin.org",
+      "description": "HTTP request and response testing API. Supports request inspection, headers, authentication testing, status codes, redirects, and HTTP methods.",
+      "https": true,
+      "cors": true,
+      "rateLimit": "Not publicly specified",
+      "docs": "https://httpbin.org"
+    },
+    {
+      "name": "Random User API",
+      "status": "public",
+      "url": "https://randomuser.me/api",
+      "description": "Generates random user data for application development, including names, email addresses, profile pictures, locations, and contact information.",
+      "https": true,
+      "cors": true,
+      "rateLimit": "Not publicly specified",
+      "docs": "https://randomuser.me/documentation"
+    },
+    {
+      "name": "GitHub REST API",
+      "status": "public",
+      "url": "https://api.github.com",
+      "description": "Access GitHub repositories, users, commits, branches, issues, pull requests, releases, and other development resources.",
+      "https": true,
+      "cors": true,
+      "rateLimit": "60 requests/hour unauthenticated; higher limits with authentication",
+      "docs": "https://docs.github.com/en/rest"
+    },
+    {
+      "name": "GitLab REST API",
+      "status": "public",
+      "url": "https://gitlab.com/api/v4",
+      "description": "Access GitLab projects, repositories, users, commits, branches, issues, merge requests, and CI/CD resources.",
+      "https": true,
+      "cors": true,
+      "rateLimit": "Plan and endpoint-based limits",
+      "docs": "https://docs.gitlab.com/api/rest/"
+    },
+    {
+      "name": "Stack Exchange API",
+      "status": "public",
+      "url": "https://api.stackexchange.com/2.3",
+      "description": "Provides access to programming questions, answers, comments, tags, users, and other data from Stack Exchange communities.",
+      "https": true,
+      "cors": true,
+      "rateLimit": "300 requests/day without an API key",
+      "docs": "https://api.stackexchange.com/docs"
+    },
+    {
+      "name": "npm Registry API",
+      "status": "public",
+      "url": "https://registry.npmjs.org",
+      "description": "Provides information about npm packages, including package metadata, versions, dependencies, descriptions, and distribution details.",
+      "https": true,
+      "cors": true,
+      "rateLimit": "Not publicly specified",
+      "docs": "https://github.com/npm/registry/blob/master/docs/REGISTRY-API.md"
+    },
+    {
+      "name": "PyPI JSON API",
+      "status": "public",
+      "url": "https://pypi.org/pypi/{package}/json",
+      "description": "Provides Python package information, including package descriptions, versions, authors, dependencies, and release details.",
+      "https": true,
+      "cors": true,
+      "rateLimit": "Not publicly specified",
+      "docs": "https://docs.pypi.org/api/json/"
+    },
+    {
+      "name": "Postman Echo",
+      "status": "public",
+      "url": "https://postman-echo.com",
+      "description": "API testing service that returns request data for inspecting HTTP methods, headers, query parameters, authentication, and request bodies.",
+      "https": true,
+      "cors": false,
+      "rateLimit": "Not publicly specified",
+      "docs": "https://www.postman.com/postman/workspace/postman-echo"
+    }
+  ]
 }
