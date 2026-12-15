@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Public API Directory</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  html, body { margin: 0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+  .chip { cursor: pointer; user-select: none; white-space: nowrap; }
+  .chip.active { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+  .card:hover { border-color: #a5b4fc; }
+  .filter-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .filter-scroll::-webkit-scrollbar { display: none; }
+  .spin {
+    display: inline-block; width: 14px; height: 14px;
+    border: 2px solid #cbd5e1; border-top-color: #4f46e5;
+    border-radius: 50%; animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (max-width: 640px) {
+    button, input, select { min-height: 42px; font-size: 16px; }
+  }
+</style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+
+<div class="min-h-screen flex flex-col">
+
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center gap-3">
+      <div class="w-9 h-9 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold shrink-0">A</div>
+      <div class="min-w-0 flex-1">
+        <div class="font-bold leading-tight truncate">Public API Directory</div>
+        <div class="text-xs text-slate-500">Curated APIs from our collection</div>
+      </div>
+      <button id="refreshBtn" class="px-3 py-2 text-xs rounded-lg bg-slate-100 hover:bg-slate-200">Refresh</button>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl mx-auto w-full px-3 py-4 md:px-6 md:py-6">
+
+    <div id="statsBar" class="bg-white rounded-xl border border-slate-200 p-4 mb-4 hidden">
+      <div class="grid grid-cols-3 gap-3">
+        <div>
+          <div class="text-xs text-slate-500">Total APIs</div>
+          <div id="statTotal" class="text-2xl font-bold text-indigo-600">0</div>
+        </div>
+        <div>
+          <div class="text-xs text-slate-500">Categories</div>
+          <div id="statCats" class="text-2xl font-bold text-emerald-600">0</div>
+        </div>
+        <div>
+          <div class="text-xs text-slate-500">Public key</div>
+          <div id="statPublic" class="text-2xl font-bold text-emerald-600">0</div>
+        </div>
+      </div>
+      <div id="lastUpdated" class="text-[11px] text-slate-400 mt-3"></div>
+    </div>
+
+    <div class="bg-white rounded-xl border border-slate-200 p-3 md:p-4 mb-4">
+      <div class="flex flex-col md:flex-row gap-2 md:gap-3 mb-3">
+        <input id="searchInput" type="text" placeholder="Search API name, description, or category..."
+          class="flex-1 px-3 py-2 rounded-lg bg-slate-100 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300">
+        <select id="authFilter" class="px-3 py-2 rounded-lg bg-slate-100 border border-slate-200 text-sm md:w-48">
+          <option value="">All keys</option>
+          <option value="public">Public key</option>
+          <option value="private">Private key</option>
+        </select>
+      </div>
+      <div class="filter-scroll">
+        <div class="flex gap-2 pb-1" id="categoryChips"></div>
+      </div>
+      <div class="mt-3 text-xs text-slate-500">
+        <span id="resultCount">Loading...</span>
+      </div>
+    </div>
+
+    <div id="loadingState" class="bg-white rounded-xl border border-slate-200 p-8 text-center">
+      <span class="spin"></span>
+      <span class="ml-2 text-sm text-slate-500">Loading from API...</span>
+    </div>
+
+    <div id="results"></div>
+
+    <div id="emptyState" class="hidden bg-white rounded-xl border border-dashed border-slate-300 p-8 text-center">
+      <p class="text-sm text-slate-500">No APIs match your filters.</p>
+    </div>
+
+    <div id="errorState" class="hidden bg-rose-50 border border-rose-200 rounded-xl p-4 text-sm text-rose-700"></div>
+
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white py-4 mt-6">
+    <div class="max-w-6xl mx-auto px-4 text-center text-xs text-slate-500">
+      Data source:
+      <a id="sourceLink" href="https://mrapikey.vercel.app/api" target="_blank" rel="noopener" class="text-indigo-600 hover:underline">mrapikey.vercel.app/api</a>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+const API_BASE = "https://mrapikey.vercel.app";
+
+const state = {
+  data: null,
+  search: "",
+  category: "all",
+  auth: ""
+};
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+
+function authBadge(status) {
+  if (status === "public") {
+    return '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">PUBLIC</span>';
+  }
+  return '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">PRIVATE</span>';
+}
+
+function showError(msg) {
+  const el = document.getElementById("errorState");
+  el.textContent = msg;
+  el.classList.remove("hidden");
+}
+
+function hideError() {
+  document.getElementById("errorState").classList.add("hidden");
+}
+
+function showLoading(show) {
+  document.getElementById("loadingState").classList.toggle("hidden", !show);
+  if (show) document.getElementById("results").innerHTML = "";
+}
+
+function showEmpty(show) {
+  document.getElementById("emptyState").classList.toggle("hidden", !show);
+}
+
+async function fetchAll(forceRefresh) {
+  showLoading(true);
+  hideError();
+  try {
+    const opts = forceRefresh ? { cache: "no-cache" } : {};
+    const res = await fetch(API_BASE + "/api", opts);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    state.data = data;
+    return data;
+  } catch (err) {
+    showError("Failed to load data from API: " + err.message);
+    return null;
+  } finally {
+    showLoading(false);
+  }
+}
+
+function allApis() {
+  if (!state.data) return [];
+  const out = [];
+  (state.data.categories || []).forEach(cat => {
+    (cat.apis || []).forEach(api => {
+      out.push({
+        ...api,
+        category: cat.category
+      });
+    });
+  });
+  return out;
+}
+
+function filteredApis() {
+  return allApis().filter(api => {
+    if (state.category !== "all" && api.category !== state.category) return false;
+    if (state.auth && api.status !== state.auth) return false;
+    if (state.search) {
+      const q = state.search.toLowerCase();
+      const hay = (api.name + " " + (api.description || "") + " " + api.category).toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function updateStats() {
+  if (!state.data) return;
+  document.getElementById("statsBar").classList.remove("hidden");
+  const all = allApis();
+  document.getElementById("statTotal").textContent = all.length;
+  document.getElementById("statCats").textContent = (state.data.categories || []).length;
+  document.getElementById("statPublic").textContent = all.filter(a => a.status === "public").length;
+  if (state.data.generatedAt) {
+    document.getElementById("lastUpdated").textContent =
+      "Last updated: " + new Date(state.data.generatedAt).toLocaleString();
+  }
+}
+
+function renderChips() {
+  const container = document.getElementById("categoryChips");
+  if (!state.data) { container.innerHTML = ""; return; }
+  const cats = (state.data.categories || []).map(c => c.category).filter(Boolean);
+  const all = ["all", ...cats];
+  container.innerHTML = all.map(name => `
+    <button data-cat="${escapeHtml(name)}"
+      class="chip px-3 py-1.5 rounded-full border border-slate-200 bg-white text-xs ${state.category === name ? "active" : ""}">
+      ${name === "all" ? "All" : escapeHtml(name)}
+    </button>
+  `).join("");
+  container.querySelectorAll(".chip").forEach(btn => {
+    btn.onclick = () => {
+      state.category = btn.dataset.cat;
+      const url = new URL(window.location);
+      if (state.category === "all") url.searchParams.delete("category");
+      else url.searchParams.set("category", state.category);
+      window.history.replaceState({}, "", url);
+      renderChips();
+      renderResults();
+    };
+  });
+}
+
+function renderResults() {
+  const list = filteredApis();
+  const el = document.getElementById("results");
+  document.getElementById("resultCount").textContent =
+    `${list.length} API${list.length === 1 ? "" : "s"}`;
+
+  if (!list.length) {
+    el.innerHTML = "";
+    showEmpty(true);
+    return;
+  }
+  showEmpty(false);
+
+  const grouped = {};
+  list.forEach(api => {
+    if (!grouped[api.category]) grouped[api.category] = [];
+    grouped[api.category].push(api);
+  });
+
+  el.innerHTML = Object.entries(grouped).map(([cat, apis]) => `
+    <section class="mb-6">
+      <div class="flex items-center gap-2 mb-3">
+        <h2 class="font-semibold text-base md:text-lg">${escapeHtml(cat)}</h2>
+        <span class="text-xs text-slate-400">${apis.length}</span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        ${apis.map(renderCard).join("")}
+      </div>
+    </section>
+  `).join("");
+
+  el.querySelectorAll("[data-copy]").forEach(btn => {
+    btn.onclick = () => {
+      navigator.clipboard.writeText(btn.dataset.copy).then(() => {
+        const orig = btn.textContent;
+        btn.textContent = "Copied";
+        setTimeout(() => btn.textContent = orig, 1200);
+      });
+    };
+  });
+}
+
+function renderCard(api) {
+  return `
+    <div class="card bg-white rounded-xl border border-slate-200 p-4 transition flex flex-col">
+      <div class="flex items-start justify-between gap-2 mb-2">
+        <h3 class="font-semibold text-sm leading-tight">${escapeHtml(api.name)}</h3>
+        ${authBadge(api.status)}
+      </div>
+      <p class="text-xs text-slate-600 mb-3 leading-relaxed flex-1">${escapeHtml(api.description || "")}</p>
+      ${api.status === "public" && api.url ? `
+        <div class="mb-3">
+          <div class="text-[10px] uppercase tracking-wide text-slate-400 mb-1">Public endpoint</div>
+          <div class="flex gap-1">
+            <div class="mono text-[11px] bg-slate-100 rounded px-2 py-1.5 break-all flex-1">${escapeHtml(api.url)}</div>
+            <button data-copy="${escapeHtml(api.url)}" class="text-[10px] px-2 rounded bg-slate-200 hover:bg-slate-300 shrink-0">Copy</button>
+          </div>
+        </div>
+      ` : ""}
+      <div class="flex flex-wrap gap-1.5 mb-3 text-[10px]">
+        <span class="px-1.5 py-0.5 rounded ${api.https ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"}">
+          ${api.https ? "HTTPS" : "HTTP only"}
+        </span>
+        <span class="px-1.5 py-0.5 rounded ${api.cors ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}">
+          ${api.cors ? "CORS" : "No CORS"}
+        </span>
+      </div>
+      ${api.rateLimit ? `
+        <div class="text-[11px] text-slate-500 mb-3">
+          <span class="font-medium">Rate limit:</span> ${escapeHtml(api.rateLimit)}
+        </div>
+      ` : ""}
+      ${api.docs ? `
+        <a href="${escapeHtml(api.docs)}" target="_blank" rel="noopener"
+          class="block text-center text-xs px-3 py-2 rounded-lg bg-slate-100 hover:bg-indigo-600 hover:text-white transition">
+          Open documentation
+        </a>
+      ` : ""}
+    </div>
+  `;
+}
+
+async function loadData(forceRefresh) {
+  const data = await fetchAll(forceRefresh);
+  if (!data) return;
+  updateStats();
+  renderChips();
+  renderResults();
+}
+
+document.getElementById("searchInput").oninput = e => {
+  state.search = e.target.value;
+  renderResults();
+};
+
+document.getElementById("authFilter").onchange = e => {
+  state.auth = e.target.value;
+  renderResults();
+};
+
+document.getElementById("refreshBtn").onclick = () => loadData(true);
+
+document.addEventListener("keydown", e => {
+  if (e.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
+    e.preventDefault();
+    document.getElementById("searchInput").focus();
+  }
+});
+
+(function init() {
+  const params = new URLSearchParams(window.location.search);
+  const cat = params.get("category");
+  if (cat) state.category = cat;
+  loadData(false);
+})();
+</script>
+
+</body>
+</html>
