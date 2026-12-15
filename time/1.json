@@ -1,0 +1,10 @@
+{
+  "name": "WorldTimeAPI",
+  "status": "public",
+  "url": "http://worldtimeapi.org/api",
+  "description": "Current local time, timezone data, and daylight saving information for any location.",
+  "https": false,
+  "cors": true,
+  "rateLimit": "Generous",
+  "docs": "http://worldtimeapi.org"
+}
