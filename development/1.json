@@ -1,0 +1,10 @@
+{
+  "name": "JSONPlaceholder",
+  "status": "public",
+  "url": "https://jsonplaceholder.typicode.com",
+  "description": "Fake REST API for testing and prototyping. Returns posts, comments, users, todos.",
+  "https": true,
+  "cors": true,
+  "rateLimit": "Unlimited (testing only)",
+  "docs": "https://jsonplaceholder.typicode.com"
+}
