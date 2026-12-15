@@ -36,9 +36,7 @@
       <div class="w-9 h-9 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold shrink-0">A</div>
       <div class="min-w-0 flex-1">
         <div class="font-bold leading-tight truncate">Public API Directory</div>
-        <div class="text-xs text-slate-500">Curated APIs from our collection</div>
       </div>
-      <button id="refreshBtn" class="px-3 py-2 text-xs rounded-lg bg-slate-100 hover:bg-slate-200">Refresh</button>
     </div>
   </header>
 
@@ -82,7 +80,7 @@
 
     <div id="loadingState" class="bg-white rounded-xl border border-slate-200 p-8 text-center">
       <span class="spin"></span>
-      <span class="ml-2 text-sm text-slate-500">Loading from API...</span>
+      <span class="ml-2 text-sm text-slate-500">Loading...</span>
     </div>
 
     <div id="results"></div>
@@ -94,13 +92,6 @@
     <div id="errorState" class="hidden bg-rose-50 border border-rose-200 rounded-xl p-4 text-sm text-rose-700"></div>
 
   </main>
-
-  <footer class="border-t border-slate-200 bg-white py-4 mt-6">
-    <div class="max-w-6xl mx-auto px-4 text-center text-xs text-slate-500">
-      Data source:
-      <a id="sourceLink" href="https://mrapikey.vercel.app/api" target="_blank" rel="noopener" class="text-indigo-600 hover:underline">mrapikey.vercel.app/api</a>
-    </div>
-  </footer>
 
 </div>
 
@@ -144,18 +135,17 @@ function showEmpty(show) {
   document.getElementById("emptyState").classList.toggle("hidden", !show);
 }
 
-async function fetchAll(forceRefresh) {
+async function fetchAll() {
   showLoading(true);
   hideError();
   try {
-    const opts = forceRefresh ? { cache: "no-cache" } : {};
-    const res = await fetch(API_BASE + "/api", opts);
+    const res = await fetch(API_BASE + "/api?_t=" + Date.now(), { cache: "no-store" });
     if (!res.ok) throw new Error("HTTP " + res.status);
     const data = await res.json();
     state.data = data;
     return data;
   } catch (err) {
-    showError("Failed to load data from API: " + err.message);
+    showError("Failed to load data: " + err.message);
     return null;
   } finally {
     showLoading(false);
@@ -167,10 +157,7 @@ function allApis() {
   const out = [];
   (state.data.categories || []).forEach(cat => {
     (cat.apis || []).forEach(api => {
-      out.push({
-        ...api,
-        category: cat.category
-      });
+      out.push({ ...api, category: cat.category });
     });
   });
   return out;
@@ -308,8 +295,8 @@ function renderCard(api) {
   `;
 }
 
-async function loadData(forceRefresh) {
-  const data = await fetchAll(forceRefresh);
+async function loadData() {
+  const data = await fetchAll();
   if (!data) return;
   updateStats();
   renderChips();
@@ -326,8 +313,6 @@ document.getElementById("authFilter").onchange = e => {
   renderResults();
 };
 
-document.getElementById("refreshBtn").onclick = () => loadData(true);
-
 document.addEventListener("keydown", e => {
   if (e.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
     e.preventDefault();
@@ -339,7 +324,7 @@ document.addEventListener("keydown", e => {
   const params = new URLSearchParams(window.location.search);
   const cat = params.get("category");
   if (cat) state.category = cat;
-  loadData(false);
+  loadData();
 })();
 </script>
 
