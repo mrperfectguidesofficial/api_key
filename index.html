@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Public API Directory</title>
+<title>MR API-Key</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
   html, body { margin: 0; }
@@ -16,12 +16,11 @@
   .card:hover { border-color: #a5b4fc; }
   .filter-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .filter-scroll::-webkit-scrollbar { display: none; }
-  .spin {
-    display: inline-block; width: 14px; height: 14px;
-    border: 2px solid #cbd5e1; border-top-color: #4f46e5;
-    border-radius: 50%; animation: spin 0.8s linear infinite;
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
   }
-  @keyframes spin { to { transform: rotate(360deg); } }
+  .skeleton { background: #e2e8f0; border-radius: 6px; animation: pulse 1.5s ease-in-out infinite; }
   @media (max-width: 640px) {
     button, input, select { min-height: 42px; font-size: 16px; }
   }
@@ -35,7 +34,7 @@
     <div class="max-w-6xl mx-auto px-4 py-3 flex items-center gap-3">
       <div class="w-9 h-9 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold shrink-0">A</div>
       <div class="min-w-0 flex-1">
-        <div class="font-bold leading-tight truncate">Public API Directory</div>
+        <div class="font-bold leading-tight truncate">MR API-Key</div>
       </div>
     </div>
   </header>
@@ -43,44 +42,127 @@
   <main class="flex-1 max-w-6xl mx-auto w-full px-3 py-4 md:px-6 md:py-6">
 
     <div id="statsBar" class="bg-white rounded-xl border border-slate-200 p-4 mb-4 hidden">
-      <div class="grid grid-cols-3 gap-3">
-        <div>
-          <div class="text-xs text-slate-500">Total APIs</div>
-          <div id="statTotal" class="text-2xl font-bold text-indigo-600">0</div>
-        </div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
         <div>
           <div class="text-xs text-slate-500">Categories</div>
-          <div id="statCats" class="text-2xl font-bold text-emerald-600">0</div>
+          <div id="statCats" class="text-2xl font-bold text-purple-600">0</div>
+        </div>
+        <div>
+          <div class="text-xs text-slate-500">Private key</div>
+          <div id="statPrivate" class="text-2xl font-bold text-amber-600">0</div>
         </div>
         <div>
           <div class="text-xs text-slate-500">Public key</div>
           <div id="statPublic" class="text-2xl font-bold text-emerald-600">0</div>
+        </div>
+        <div>
+          <div class="text-xs text-slate-500">Total APIs</div>
+          <div id="statTotal" class="text-2xl font-bold text-indigo-600">0</div>
         </div>
       </div>
       <div id="lastUpdated" class="text-[11px] text-slate-400 mt-3"></div>
     </div>
 
     <div class="bg-white rounded-xl border border-slate-200 p-3 md:p-4 mb-4">
-      <div class="flex flex-col md:flex-row gap-2 md:gap-3 mb-3">
+      <div class="mb-3">
         <input id="searchInput" type="text" placeholder="Search API name, description, or category..."
-          class="flex-1 px-3 py-2 rounded-lg bg-slate-100 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300">
-        <select id="authFilter" class="px-3 py-2 rounded-lg bg-slate-100 border border-slate-200 text-sm md:w-48">
-          <option value="">All keys</option>
-          <option value="public">Public key</option>
-          <option value="private">Private key</option>
-        </select>
+          class="w-full px-3 py-2 rounded-lg bg-slate-100 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300">
       </div>
       <div class="filter-scroll">
         <div class="flex gap-2 pb-1" id="categoryChips"></div>
       </div>
       <div class="mt-3 text-xs text-slate-500">
-        <span id="resultCount">Loading...</span>
+        <span id="resultCount"></span>
       </div>
     </div>
 
-    <div id="loadingState" class="bg-white rounded-xl border border-slate-200 p-8 text-center">
-      <span class="spin"></span>
-      <span class="ml-2 text-sm text-slate-500">Loading...</span>
+    <div id="loadingState" class="hidden">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div class="bg-white rounded-xl border border-slate-200 p-4">
+          <div class="flex justify-between mb-3">
+            <div class="skeleton h-4 w-32"></div>
+            <div class="skeleton h-4 w-16 rounded-full"></div>
+          </div>
+          <div class="skeleton h-3 w-full mb-1"></div>
+          <div class="skeleton h-3 w-4/5 mb-3"></div>
+          <div class="skeleton h-8 w-full mb-3 rounded"></div>
+          <div class="flex gap-1 mb-3">
+            <div class="skeleton h-4 w-12"></div>
+            <div class="skeleton h-4 w-12"></div>
+          </div>
+          <div class="skeleton h-8 w-full rounded"></div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4">
+          <div class="flex justify-between mb-3">
+            <div class="skeleton h-4 w-24"></div>
+            <div class="skeleton h-4 w-16 rounded-full"></div>
+          </div>
+          <div class="skeleton h-3 w-full mb-1"></div>
+          <div class="skeleton h-3 w-3/5 mb-3"></div>
+          <div class="skeleton h-8 w-full mb-3 rounded"></div>
+          <div class="flex gap-1 mb-3">
+            <div class="skeleton h-4 w-12"></div>
+            <div class="skeleton h-4 w-12"></div>
+          </div>
+          <div class="skeleton h-8 w-full rounded"></div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4">
+          <div class="flex justify-between mb-3">
+            <div class="skeleton h-4 w-28"></div>
+            <div class="skeleton h-4 w-16 rounded-full"></div>
+          </div>
+          <div class="skeleton h-3 w-full mb-1"></div>
+          <div class="skeleton h-3 w-2/3 mb-3"></div>
+          <div class="skeleton h-8 w-full mb-3 rounded"></div>
+          <div class="flex gap-1 mb-3">
+            <div class="skeleton h-4 w-12"></div>
+            <div class="skeleton h-4 w-12"></div>
+          </div>
+          <div class="skeleton h-8 w-full rounded"></div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4">
+          <div class="flex justify-between mb-3">
+            <div class="skeleton h-4 w-32"></div>
+            <div class="skeleton h-4 w-16 rounded-full"></div>
+          </div>
+          <div class="skeleton h-3 w-full mb-1"></div>
+          <div class="skeleton h-3 w-4/5 mb-3"></div>
+          <div class="skeleton h-8 w-full mb-3 rounded"></div>
+          <div class="flex gap-1 mb-3">
+            <div class="skeleton h-4 w-12"></div>
+            <div class="skeleton h-4 w-12"></div>
+          </div>
+          <div class="skeleton h-8 w-full rounded"></div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4">
+          <div class="flex justify-between mb-3">
+            <div class="skeleton h-4 w-24"></div>
+            <div class="skeleton h-4 w-16 rounded-full"></div>
+          </div>
+          <div class="skeleton h-3 w-full mb-1"></div>
+          <div class="skeleton h-3 w-3/5 mb-3"></div>
+          <div class="skeleton h-8 w-full mb-3 rounded"></div>
+          <div class="flex gap-1 mb-3">
+            <div class="skeleton h-4 w-12"></div>
+            <div class="skeleton h-4 w-12"></div>
+          </div>
+          <div class="skeleton h-8 w-full rounded"></div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4">
+          <div class="flex justify-between mb-3">
+            <div class="skeleton h-4 w-28"></div>
+            <div class="skeleton h-4 w-16 rounded-full"></div>
+          </div>
+          <div class="skeleton h-3 w-full mb-1"></div>
+          <div class="skeleton h-3 w-2/3 mb-3"></div>
+          <div class="skeleton h-8 w-full mb-3 rounded"></div>
+          <div class="flex gap-1 mb-3">
+            <div class="skeleton h-4 w-12"></div>
+            <div class="skeleton h-4 w-12"></div>
+          </div>
+          <div class="skeleton h-8 w-full rounded"></div>
+        </div>
+      </div>
     </div>
 
     <div id="results"></div>
@@ -101,8 +183,7 @@ const API_BASE = "https://mrapikey.vercel.app";
 const state = {
   data: null,
   search: "",
-  category: "all",
-  auth: ""
+  category: "all"
 };
 
 function escapeHtml(s) {
@@ -128,7 +209,10 @@ function hideError() {
 
 function showLoading(show) {
   document.getElementById("loadingState").classList.toggle("hidden", !show);
-  if (show) document.getElementById("results").innerHTML = "";
+  if (show) {
+    document.getElementById("results").innerHTML = "";
+    document.getElementById("statsBar").classList.add("hidden");
+  }
 }
 
 function showEmpty(show) {
@@ -139,7 +223,15 @@ async function fetchAll() {
   showLoading(true);
   hideError();
   try {
-    const res = await fetch(API_BASE + "/api?_t=" + Date.now(), { cache: "no-store" });
+    const cacheBuster = Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+    const url = API_BASE + "/api?_t=" + cacheBuster;
+    const res = await fetch(url, {
+      cache: "no-store",
+      headers: {
+        "Cache-Control": "no-cache, no-store, must-revalidate",
+        "Pragma": "no-cache"
+      }
+    });
     if (!res.ok) throw new Error("HTTP " + res.status);
     const data = await res.json();
     state.data = data;
@@ -166,7 +258,6 @@ function allApis() {
 function filteredApis() {
   return allApis().filter(api => {
     if (state.category !== "all" && api.category !== state.category) return false;
-    if (state.auth && api.status !== state.auth) return false;
     if (state.search) {
       const q = state.search.toLowerCase();
       const hay = (api.name + " " + (api.description || "") + " " + api.category).toLowerCase();
@@ -180,9 +271,14 @@ function updateStats() {
   if (!state.data) return;
   document.getElementById("statsBar").classList.remove("hidden");
   const all = allApis();
-  document.getElementById("statTotal").textContent = all.length;
-  document.getElementById("statCats").textContent = (state.data.categories || []).length;
-  document.getElementById("statPublic").textContent = all.filter(a => a.status === "public").length;
+  const cats = (state.data.categories || []).length;
+  const priv = all.filter(a => a.status === "private").length;
+  const pub = all.filter(a => a.status === "public").length;
+  const total = all.length;
+  document.getElementById("statCats").textContent = cats;
+  document.getElementById("statPrivate").textContent = priv;
+  document.getElementById("statPublic").textContent = pub;
+  document.getElementById("statTotal").textContent = total;
   if (state.data.generatedAt) {
     document.getElementById("lastUpdated").textContent =
       "Last updated: " + new Date(state.data.generatedAt).toLocaleString();
@@ -305,11 +401,6 @@ async function loadData() {
 
 document.getElementById("searchInput").oninput = e => {
   state.search = e.target.value;
-  renderResults();
-};
-
-document.getElementById("authFilter").onchange = e => {
-  state.auth = e.target.value;
   renderResults();
 };
 
